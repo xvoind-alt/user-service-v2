@@ -12,6 +12,7 @@ lazy val root = (project in file("."))
       "org.postgresql" % "postgresql" % "42.7.11",
       "org.http4s" %% "http4s-ember-server" % "0.23.38",
       "org.flywaydb" % "flyway-database-postgresql" % "13.12.2",
-      "org.flywaydb" % "flyway-core" % "13.12.2"
+      "org.flywaydb" % "flyway-core" % "13.12.2",
+      "com.typesafe" % "config" % "1.4.9"
     )
   )
