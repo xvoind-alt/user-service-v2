@@ -1,7 +1,9 @@
-create type users_gender as enum ('male', 'female', 'unknown');
+begin;
+
+create type users_gender as enum ('MALE', 'FEMALE', 'UNKNOWN');
 
 alter table "users"
-    add column gender users_gender not null default 'unknown',
+    add column gender users_gender not null default 'UNKNOWN',
     add column phone_number text,
     add column surname text;
 
@@ -23,4 +25,7 @@ alter table "users"
 alter table "users"
     rename column id_new to id;
 
+alter table "users"
+    drop constraint users_email_key;
 
+commit;
