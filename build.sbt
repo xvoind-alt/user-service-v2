@@ -10,6 +10,7 @@ lazy val root = (project in file("."))
       "org.tpolecat" %% "doobie-postgres" % "1.0.0-RC12",
       "org.typelevel" %% "cats-effect" % "3.7-4972921",
       "org.postgresql" % "postgresql" % "42.7.11",
+      "org.http4s" %% "http4s-dsl" % "0.23.38",
       "org.http4s" %% "http4s-ember-server" % "0.23.38",
       "org.flywaydb" % "flyway-database-postgresql" % "13.12.2",
       "org.flywaydb" % "flyway-core" % "13.12.2",
