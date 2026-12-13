@@ -5,6 +5,8 @@ import org.http4s.*
 import org.http4s.dsl.Http4sDsl
 import ru.users_service.v2.model.UserNotFound
 import ru.users_service.v2.service.UserService
+import io.circe.syntax.*
+import org.http4s.circe.*
 
 object UserRoutes {
 
@@ -16,7 +18,7 @@ object UserRoutes {
       case GET -> Root / "users" / UUIDVar(userId) =>
         userService
           .getById(userId)
-          .flatMap(user => Ok(user.toString))
+          .flatMap(user => Ok(user.asJson))
           .handleErrorWith {
             case _: UserNotFound => NotFound()
           }

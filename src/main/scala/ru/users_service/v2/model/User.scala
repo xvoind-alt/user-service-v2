@@ -2,6 +2,7 @@ package ru.users_service.v2.model
 
 import doobie.Meta
 import doobie.postgres.implicits.pgEnumString
+import io.circe.Encoder
 
 import java.util.UUID
 
@@ -15,9 +16,11 @@ object Gender:
   _.toString
   )
 
+  given genderEncoder: Encoder[Gender] = Encoder.encodeString.contramap(_.toString)
+
 case class User(name: String,
                 email: String,
                 gender: Gender,
                 phoneNumber: Option[String],
                 surname: Option[String],
-                id: UUID)
+                id: UUID) derives Encoder.AsObject
