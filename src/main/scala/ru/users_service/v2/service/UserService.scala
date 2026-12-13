@@ -13,4 +13,7 @@ class UserService(xa: Transactor[IO]) {
   def getById(id: UUID): IO[User] = UserRepository.findById(id)
     .transact(xa)
     .flatMap(maybeUser => IO.fromOption(maybeUser)(UserNotFound(id)))
+
+  def getAll(limit: Int, offset: Int): IO[List[User]] = UserRepository.findAll(limit, offset)
+    .transact(xa)
 }

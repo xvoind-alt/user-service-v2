@@ -13,3 +13,12 @@ object UserRepository:
     sql"""select name, email, gender, phone_number, surname, id from users where id = $id"""
       .query[User]
       .option
+
+  def findAll(limit: Int, offset: Int): ConnectionIO[List[User]] =
+    sql"""select name, email, gender, phone_number, surname, id 
+         from users
+         order by id
+         limit $limit
+         offset $offset """
+      .query[User]
+      .to[List]
