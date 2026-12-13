@@ -21,6 +21,7 @@ object UserRoutes {
           .flatMap(user => Ok(user.asJson))
           .handleErrorWith {
             case _: UserNotFound => NotFound()
+            case error => IO.println(s"[ERROR] $error") *> InternalServerError()
           }
     }
   }
