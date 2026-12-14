@@ -2,7 +2,7 @@ package ru.users_service.v2.model
 
 import doobie.Meta
 import doobie.postgres.implicits.pgEnumString
-import io.circe.Encoder
+import io.circe.{Decoder, Encoder}
 
 import java.util.UUID
 
@@ -17,6 +17,8 @@ object Gender:
   )
 
   given genderEncoder: Encoder[Gender] = Encoder.encodeString.contramap(_.toString)
+
+  given genderDecoder: Decoder[Gender] = Decoder.decodeString.emap(value => Gender.values.find(g => g.toString == value).toRight(s"Unknown gender: $value"))
 
 case class User(name: String,
                 email: String,

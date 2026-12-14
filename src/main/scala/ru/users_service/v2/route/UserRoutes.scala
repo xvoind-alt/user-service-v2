@@ -3,11 +3,12 @@ package ru.users_service.v2.route
 import cats.effect.IO
 import org.http4s.*
 import org.http4s.dsl.Http4sDsl
-import ru.users_service.v2.model.UserNotFound
+import ru.users_service.v2.model.{CreateUser, UserNotFound}
 import ru.users_service.v2.service.UserService
 import io.circe.syntax.*
 import org.http4s.circe.*
 import org.http4s.dsl.impl.*
+import org.http4s.circe.CirceEntityDecoder.*
 
 object UserRoutes {
 
@@ -33,6 +34,13 @@ object UserRoutes {
         userService
         .getAll(limit.getOrElse(50).min(100).max(1), offset.getOrElse(0).max(0))
         .flatMap(user => Ok(user.asJson))
+
+      case req @ POST -> Root / "users" =>
+        for
+          createUser <- req.as[CreateUser]
+          user <- userService.create(createUser)
+          response <- Created(user.asJson)
+        yield response 
     }
   }
 }

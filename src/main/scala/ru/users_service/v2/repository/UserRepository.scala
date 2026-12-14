@@ -2,7 +2,7 @@ package ru.users_service.v2.repository
 
 import doobie.ConnectionIO
 import doobie.implicits.*
-import ru.users_service.v2.model.User
+import ru.users_service.v2.model.{CreateUser, User}
 import doobie.postgres.implicits.*
 
 import java.util.UUID
@@ -22,3 +22,10 @@ object UserRepository:
          offset $offset """
       .query[User]
       .to[List]
+
+  def create(user: CreateUser): ConnectionIO[User] =
+    sql"""insert into users (name, email, gender, phone_number, surname)
+          values (${user.name}, ${user.email}, ${user.gender}, ${user.phoneNumber}, ${user.surname})
+          returning name, email, gender, phone_number, surname, id"""
+      .query[User]
+      .unique
