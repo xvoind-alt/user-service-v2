@@ -29,8 +29,20 @@ object UserRepository:
           returning name, email, gender, phone_number, surname, id"""
       .query[User]
       .unique
-      
-  def delete(id: UUID): ConnectionIO[Int] =     
+
+  def delete(id: UUID): ConnectionIO[Int] =
     sql"""delete from users where id = $id"""
       .update
       .run
+
+  def update(id: UUID, user: CreateUser): ConnectionIO[Option[User]] =
+    sql"""update users
+         set name = ${user.name},
+         email = ${user.email},
+         gender = ${user.gender},
+         phone_number = ${user.phoneNumber},
+         surname = ${user.surname}
+         where id = $id
+         returning name, email, gender, phone_number, surname, id"""
+      .query[User]
+      .option

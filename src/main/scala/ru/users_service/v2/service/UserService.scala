@@ -23,4 +23,8 @@ class UserService(xa: Transactor[IO]) {
   def delete(id: UUID): IO[Unit] = UserRepository.delete(id)
     .transact(xa)
     .flatMap(rows => if (rows == 0) IO.raiseError(UserNotFound(id)) else IO.unit)
+  
+  def update(id: UUID, user: CreateUser): IO[User] = UserRepository.update(id, user)
+    .transact(xa)
+    .flatMap(maybeUser => IO.fromOption(maybeUser)(UserNotFound(id)))
 }

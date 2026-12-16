@@ -8,7 +8,7 @@ import ru.users_service.v2.service.UserService
 import io.circe.syntax.*
 import org.http4s.circe.*
 import org.http4s.dsl.impl.*
-import org.http4s.circe.CirceEntityDecoder.*
+import org.http4s.circe.CirceEntityCodec._
 
 object UserRoutes {
 
@@ -53,6 +53,18 @@ object UserRoutes {
           case _: UserNotFound => NotFound()
           case error => IO.println(s"[ERROR] $error") *> InternalServerError()
         }
+
+      case req @ PUT -> Root / "users" / UUIDVar(userId) =>
+        (for
+          user <- req.as[CreateUser]
+          updateUser <- userService.update(userId, user)
+          response <- Ok(updateUser)
+        yield response).handleErrorWith{
+            case _: UserNotFound => NotFound()
+            case e: InvalidMessageBodyFailure => BadRequest(e.getCause.getMessage)
+            case error => IO.println(s"[ERROR] $error") *> InternalServerError()
+        }
+
     }
   }
 }
