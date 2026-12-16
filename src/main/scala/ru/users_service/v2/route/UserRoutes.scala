@@ -36,11 +36,14 @@ object UserRoutes {
         .flatMap(user => Ok(user.asJson))
 
       case req @ POST -> Root / "users" =>
-        for
+        (for
           createUser <- req.as[CreateUser]
           user <- userService.create(createUser)
           response <- Created(user.asJson)
-        yield response 
+        yield response).handleErrorWith {
+          case e: InvalidMessageBodyFailure => BadRequest(e.getCause.getMessage)
+          case error => IO.println(s"[ERROR] $error") *> InternalServerError()
+        }
     }
   }
 }
