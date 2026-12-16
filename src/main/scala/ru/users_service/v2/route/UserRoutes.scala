@@ -44,6 +44,15 @@ object UserRoutes {
           case e: InvalidMessageBodyFailure => BadRequest(e.getCause.getMessage)
           case error => IO.println(s"[ERROR] $error") *> InternalServerError()
         }
+
+      case DELETE -> Root / "users" / UUIDVar(userId) =>
+        userService
+        .delete(userId)
+        .flatMap(_ => NoContent())
+        .handleErrorWith {
+          case _: UserNotFound => NotFound()
+          case error => IO.println(s"[ERROR] $error") *> InternalServerError()
+        }
     }
   }
 }
