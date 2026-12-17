@@ -7,7 +7,6 @@ case class DbConfig(url: String, user: String, password: String)
 
 object DbConfig {
 
-
   def load: IO[DbConfig] =
     IO.blocking {
       val config = ConfigFactory.load()
@@ -18,4 +17,3 @@ object DbConfig {
       )
     }
 }
-
