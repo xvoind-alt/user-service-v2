@@ -9,7 +9,6 @@ object Db {
   private val printSqlLogHandler: LogHandler[IO] = new LogHandler[IO] {
     def run(logEvent: LogEvent): IO[Unit] =
       IO.println(s"[SQL] ${logEvent.sql}")
-    
   }
   
   def transactor(config: DbConfig): Transactor[IO] = Transactor.fromDriverManager(
