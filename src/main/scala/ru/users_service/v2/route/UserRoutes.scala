@@ -3,12 +3,12 @@ package ru.users_service.v2.route
 import cats.effect.IO
 import org.http4s.*
 import org.http4s.dsl.Http4sDsl
-import ru.users_service.v2.model.{CreateUser, UserNotFound}
+import ru.users_service.v2.model.{CreateUser, UpdateUser, UserNotFound}
 import ru.users_service.v2.service.UserService
 import io.circe.syntax.*
 import org.http4s.circe.*
 import org.http4s.dsl.impl.*
-import org.http4s.circe.CirceEntityCodec._
+import org.http4s.circe.CirceEntityCodec.*
 
 object UserRoutes {
 
@@ -63,10 +63,10 @@ object UserRoutes {
             case error => IO.println(s"[ERROR] $error") *> InternalServerError()
           }
 
-      case req @ PUT -> Root / "users" / UUIDVar(userId) =>
+      case req @ PATCH -> Root / "users" / UUIDVar(userId) =>
         (for
-          user <- req.as[CreateUser]
-          updateUser <- userService.update(userId, user)
+          user <- req.as[UpdateUser]
+          updateUser <- userService.patch(userId, user)
           response <- Ok(updateUser)
         yield response).handleErrorWith{
             case _: UserNotFound => NotFound()
