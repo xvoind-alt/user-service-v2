@@ -47,12 +47,21 @@ object UserRoutes {
 
       case DELETE -> Root / "users" / UUIDVar(userId) =>
         userService
-        .delete(userId)
+        .softDelete(userId)
         .flatMap(_ => NoContent())
         .handleErrorWith {
           case _: UserNotFound => NotFound()
           case error => IO.println(s"[ERROR] $error") *> InternalServerError()
         }
+
+      case DELETE -> Root / "users" / "permanent" / UUIDVar(userId) =>
+        userService
+          .delete(userId)
+          .flatMap(_ => NoContent())
+          .handleErrorWith {
+            case _: UserNotFound => NotFound()
+            case error => IO.println(s"[ERROR] $error") *> InternalServerError()
+          }
 
       case req @ PUT -> Root / "users" / UUIDVar(userId) =>
         (for
