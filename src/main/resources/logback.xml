@@ -10,4 +10,5 @@
     </root>
 
     <logger name="org.flywaydb" level="WARN"/>
+    <logger name="ru.users_service.v2.config" level="INFO"/>
 </configuration>
