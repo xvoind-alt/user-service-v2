@@ -1,6 +1,7 @@
 package ru.users_service.v2.route
 
 import cats.effect.IO
+import doobie.WeakAsync.doobieWeakAsyncForAsync
 import org.http4s.*
 import org.http4s.dsl.Http4sDsl
 import ru.users_service.v2.model.{CreateUser, UpdateUser, UserNotFound}
@@ -9,6 +10,8 @@ import io.circe.syntax.*
 import org.http4s.circe.*
 import org.http4s.dsl.impl.*
 import org.http4s.circe.CirceEntityCodec.*
+import org.log4s.Logger
+import org.typelevel.log4cats.slf4j.Slf4jLogger
 
 object UserRoutes {
 
@@ -19,6 +22,7 @@ object UserRoutes {
   def routes(userService: UserService): HttpRoutes[IO] = {
     val dsl = new Http4sDsl[IO] {}
     import dsl.*
+    val logger = Slf4jLogger.getLogger[IO]
 
     HttpRoutes.of[IO] {
       case GET -> Root / "users" / UUIDVar(userId) =>
@@ -27,7 +31,7 @@ object UserRoutes {
           .flatMap(user => Ok(user.asJson))
           .handleErrorWith {
             case _: UserNotFound => NotFound()
-            case error => IO.println(s"[ERROR] $error") *> InternalServerError()
+            case error => logger.error(error)(s"Сбой при получении пользователя $userId") *> InternalServerError()
           }
 
       case GET -> Root / "users" :? LimitParam(limit) +& OffsetParam(offset) =>
