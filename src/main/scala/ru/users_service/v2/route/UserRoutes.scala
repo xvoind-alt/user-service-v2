@@ -48,6 +48,7 @@ object UserRoutes {
         (for
           createUser <- req.as[CreateUser]
           user <- userService.create(createUser)
+          _ <- logger.info(s"The user ${user.id} has been successfully added.")
           response <- Created(user.asJson)
         yield response).handleErrorWith {
           case e: InvalidMessageBodyFailure => BadRequest(e.getCause.getMessage)
@@ -57,7 +58,7 @@ object UserRoutes {
       case DELETE -> Root / "users" / UUIDVar(userId) =>
         userService
         .softDelete(userId)
-        .flatMap(_ => NoContent())
+        .flatMap(_ => logger.info(s"The user $userId has been soft deleted.") *> NoContent())
         .handleErrorWith {
           case _: UserNotFound => NotFound()
           case error => logger.error(error)(s"Failure when deleting a user $userId") *> InternalServerError()
@@ -66,7 +67,7 @@ object UserRoutes {
       case DELETE -> Root / "users" / "permanent" / UUIDVar(userId) =>
         userService
           .delete(userId)
-          .flatMap(_ => NoContent())
+          .flatMap(_ => logger.info(s"The user $userId has been permanently deleted.") *> NoContent())
           .handleErrorWith {
             case _: UserNotFound => NotFound()
             case error => logger.error(error)(s"Failure during complete user deletion $userId") *> InternalServerError()
@@ -76,6 +77,7 @@ object UserRoutes {
         (for
           user <- req.as[UpdateUser]
           updateUser <- userService.patch(userId, user)
+          _ <- logger.info(s"The user $userId has been successfully edited.")
           response <- Ok(updateUser)
         yield response).handleErrorWith{
             case _: UserNotFound => NotFound()
