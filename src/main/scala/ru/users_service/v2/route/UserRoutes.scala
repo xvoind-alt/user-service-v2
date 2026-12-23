@@ -31,13 +31,18 @@ object UserRoutes {
           .flatMap(user => Ok(user.asJson))
           .handleErrorWith {
             case _: UserNotFound => NotFound()
-            case error => logger.error(error)(s"Сбой при получении пользователя $userId") *> InternalServerError()
+            case error => logger.error(error)(s"Failure when retrieving user $userId") *> InternalServerError()
           }
 
       case GET -> Root / "users" :? LimitParam(limit) +& OffsetParam(offset) =>
+        val safeLimit = limit.getOrElse(50).min(100).max(1)
+        val safeOffset = offset.getOrElse(0).max(0)
         userService
-        .getAll(limit.getOrElse(50).min(100).max(1), offset.getOrElse(0).max(0))
+        .getAll(safeLimit, safeOffset)
         .flatMap(user => Ok(user.asJson))
+          .handleErrorWith {
+            case error => logger.error(error)(s"Failure when searching for users, limit=$safeLimit offset=$safeOffset") *> InternalServerError()
+          }
 
       case req @ POST -> Root / "users" =>
         (for
@@ -46,7 +51,7 @@ object UserRoutes {
           response <- Created(user.asJson)
         yield response).handleErrorWith {
           case e: InvalidMessageBodyFailure => BadRequest(e.getCause.getMessage)
-          case error => IO.println(s"[ERROR] $error") *> InternalServerError()
+          case error => logger.error(error)("Failure when adding a user") *> InternalServerError()
         }
 
       case DELETE -> Root / "users" / UUIDVar(userId) =>
@@ -55,7 +60,7 @@ object UserRoutes {
         .flatMap(_ => NoContent())
         .handleErrorWith {
           case _: UserNotFound => NotFound()
-          case error => IO.println(s"[ERROR] $error") *> InternalServerError()
+          case error => logger.error(error)(s"Failure when deleting a user $userId") *> InternalServerError()
         }
 
       case DELETE -> Root / "users" / "permanent" / UUIDVar(userId) =>
@@ -64,7 +69,7 @@ object UserRoutes {
           .flatMap(_ => NoContent())
           .handleErrorWith {
             case _: UserNotFound => NotFound()
-            case error => IO.println(s"[ERROR] $error") *> InternalServerError()
+            case error => logger.error(error)(s"Failure during complete user deletion $userId") *> InternalServerError()
           }
 
       case req @ PATCH -> Root / "users" / UUIDVar(userId) =>
@@ -75,9 +80,9 @@ object UserRoutes {
         yield response).handleErrorWith{
             case _: UserNotFound => NotFound()
             case e: InvalidMessageBodyFailure => BadRequest(e.getCause.getMessage)
-            case error => IO.println(s"[ERROR] $error") *> InternalServerError()
-        }
+            case error => logger.error(error)(s"Failure when changing the user $userId") *> InternalServerError()
 
+        }
     }
   }
 }
