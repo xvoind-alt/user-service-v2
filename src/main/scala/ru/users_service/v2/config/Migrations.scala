@@ -5,11 +5,12 @@ import org.flywaydb.core.Flyway
 
 object Migrations:
 
-  def run(config: DbConfig): IO[Unit] =
+  def run(config: DbConfig): IO[Int] =
     IO.blocking {
       Flyway
         .configure()
         .dataSource(config.url, config.user, config.password)
         .load()
-        .migrate()
-    }.void
+        .migrate().migrationsExecuted
+    }
+

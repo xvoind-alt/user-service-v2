@@ -16,6 +16,8 @@ lazy val root = (project in file("."))
       "org.flywaydb" % "flyway-core" % "13.12.2",
       "com.typesafe" % "config" % "1.4.9",
       "io.circe" %% "circe-generic" % "0.14.17",
-      "org.http4s" %% "http4s-circe" % "0.23.38"
+      "org.http4s" %% "http4s-circe" % "0.23.38",
+      "org.typelevel" %% "log4cats-slf4j" % "2.8.0",
+      "ch.qos.logback" % "logback-classic" % "1.6.10"
     )
   )
