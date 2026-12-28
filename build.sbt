@@ -18,6 +18,7 @@ lazy val root = (project in file("."))
       "io.circe" %% "circe-generic" % "0.14.17",
       "org.http4s" %% "http4s-circe" % "0.23.38",
       "org.typelevel" %% "log4cats-slf4j" % "2.8.0",
-      "ch.qos.logback" % "logback-classic" % "1.6.10"
+      "ch.qos.logback" % "logback-classic" % "1.6.10",
+      "org.typelevel" %% "munit-cats-effect" % "2.2.1" % Test
     )
   )
