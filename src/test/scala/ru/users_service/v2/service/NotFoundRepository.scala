@@ -13,9 +13,9 @@ class NotFoundRepository extends UserRepository {
 
   def create(user: CreateUser): IO[User] = ???
 
-  def delete(id: UUID): IO[Int] = ???
+  def delete(id: UUID): IO[Int] = IO.pure(0)
 
-  def softDelete(id: UUID): IO[Int] = ???
+  def softDelete(id: UUID): IO[Int] = IO.pure(0)
 
-  def patch(id: UUID, user: UpdateUser): IO[Option[User]] = ???
+  def patch(id: UUID, user: UpdateUser): IO[Option[User]] = IO.pure(None)
 }  
