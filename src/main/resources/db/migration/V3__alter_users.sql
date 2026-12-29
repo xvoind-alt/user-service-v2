@@ -1,9 +1,23 @@
-create type users_gender as enum ('male', 'female', 'unknown');
+begin;
+
+do $$
+    begin
+        if not exists (
+            select 1
+            from pg_type t
+                     join pg_namespace n on n.oid = t.typnamespace
+            where t.typname = 'users_gender'
+              and n.nspname = 'public'
+        ) then
+            create type users_gender as enum ('male', 'female', 'unknown');
+        end if;
+    end
+$$;
 
 alter table "users"
-    add column gender users_gender not null default 'unknown',
-    add column phone_number text,
-    add column surname text;
+    add column if not exists gender users_gender not null default 'unknown',
+    add column if not exists phone_number text,
+    add column if not exists surname text;
 
 alter table "users"
     add column id_new uuid default gen_random_uuid();
@@ -23,4 +37,7 @@ alter table "users"
 alter table "users"
     rename column id_new to id;
 
+alter table "users"
+    drop constraint users_email_key;
 
+commit;
