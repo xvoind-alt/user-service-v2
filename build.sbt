@@ -19,6 +19,7 @@ lazy val root = (project in file("."))
       "org.http4s" %% "http4s-circe" % "0.23.38",
       "org.typelevel" %% "log4cats-slf4j" % "2.8.0",
       "ch.qos.logback" % "logback-classic" % "1.6.10",
-      "org.typelevel" %% "munit-cats-effect" % "2.2.1" % Test
+      "org.typelevel" %% "munit-cats-effect" % "2.2.1" % Test,
+      "com.dimafeng" %% "testcontainers-scala-postgresql" % "0.44.1" % Test
     )
   )

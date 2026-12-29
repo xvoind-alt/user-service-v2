@@ -55,7 +55,7 @@ object UserRoutes {
           case error => logger.error(error)("Failure when adding a user") *> InternalServerError()
         }
 
-      case DELETE -> Root / "users" / UUIDVar(userId) =>
+      case DELETE -> Root / "users" / UUIDVar(userId) / "soft" =>
         userService
         .softDelete(userId)
         .flatMap(_ => logger.info(s"The user $userId has been soft deleted.") *> NoContent())
@@ -64,7 +64,7 @@ object UserRoutes {
           case error => logger.error(error)(s"Failure when deleting a user $userId") *> InternalServerError()
         }
 
-      case DELETE -> Root / "users" / "permanent" / UUIDVar(userId) =>
+      case DELETE -> Root / "users" / UUIDVar(userId) =>
         userService
           .delete(userId)
           .flatMap(_ => logger.info(s"The user $userId has been permanently deleted.") *> NoContent())

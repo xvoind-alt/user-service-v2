@@ -57,7 +57,8 @@ class DoobieUserRepository(xa: Transactor[IO]) extends UserRepository {
             email = coalesce(${user.email}, email),
            gender = coalesce(${user.gender}, gender),
            phone_number = coalesce(${user.phoneNumber}, phone_number),
-           surname = coalesce(${user.surname}, surname)
+           surname = coalesce(${user.surname}, surname),
+           updated_at = now()
            where id = $id and deleted_at is null
            returning name, email, gender, phone_number, surname, id"""
       .query[User]
